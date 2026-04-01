@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crox Futbol | Admin Paneli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:radial-gradient(circle at 10% 20%,#0a0f1e,#030617);font-family:'Inter',sans-serif;color:#eef2ff}
+        
+        /* Login Container */
+        .login-container{position:fixed;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;z-index:1000;background:radial-gradient(circle at 10% 20%,#0a0f1e,#030617)}
+        .login-box{max-width:400px;width:90%;background:rgba(15,25,45,0.95);backdrop-filter:blur(12px);border-radius:32px;border:1px solid rgba(255,255,255,0.1);padding:2rem;text-align:center}
+        .login-box h2{color:#f97316;margin-bottom:0.5rem}
+        .login-box p{color:#94a3b8;margin-bottom:1.5rem}
+        .login-box input{width:100%;padding:14px;border-radius:40px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;margin-bottom:1rem;font-size:1rem}
+        .login-box input:focus{outline:none;border-color:#f97316}
+        .login-box button{width:100%;padding:14px;background:linear-gradient(135deg,#f97316,#dc2626);border:none;border-radius:40px;color:#fff;font-weight:600;cursor:pointer;font-size:1rem}
+        .login-box .error{color:#dc2626;margin-top:1rem;font-size:0.9rem}
+        .admin-panel{display:none}
+        .navbar{background:rgba(0,0,0,0.5);backdrop-filter:blur(12px);padding:1rem 2rem;position:sticky;top:0}
+        .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+        .logo{display:flex;align-items:center;gap:10px;font-size:1.4rem;font-weight:700}
+        .logo-icon{background:linear-gradient(135deg,#f97316,#dc2626);width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+        .logo-text{background:linear-gradient(135deg,#fff,#f97316);background-clip:text;-webkit-background-clip:text;color:transparent}
+        .nav-links a{color:#fff;text-decoration:none;margin-left:1.5rem}
+        .logout-btn{background:rgba(220,38,38,0.2);color:#dc2626!important;padding:6px 14px;border-radius:30px}
+        .container{max-width:1400px;margin:2rem auto;padding:0 1.5rem}
+        .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+        .stat-card{background:rgba(15,25,45,0.6);border-radius:24px;padding:1.2rem;text-align:center;border:1px solid rgba(255,255,255,0.08)}
+        .stat-card h3{font-size:0.8rem;color:#94a3b8;margin-bottom:0.5rem}
+        .stat-card .number{font-size:2rem;font-weight:bold;color:#f97316}
+        .tab-menu{display:flex;gap:0.5rem;margin-bottom:2rem;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:0.5rem}
+        .tab-btn{background:rgba(255,255,255,0.05);border:none;padding:0.7rem 1.5rem;border-radius:40px;color:#fff;cursor:pointer}
+        .tab-btn.active{background:linear-gradient(135deg,#f97316,#dc2626)}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        .table-wrapper{overflow-x:auto;background:rgba(15,25,45,0.5);border-radius:24px;border:1px solid rgba(255,255,255,0.08);margin-top:1rem}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:1rem;text-align:left;border-bottom:1px solid rgba(255,255,255,0.05)}
+        th{color:#f97316}
+        .action-btn{background:#dc2626;border:none;padding:6px 14px;border-radius:40px;color:#fff;cursor:pointer}
+        .unban-btn{background:#10b981}
+        .input-group{display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap}
+        .input-group input{flex:1;padding:10px 16px;border-radius:40px;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff}
+        .input-group button{background:#f97316;padding:10px 20px;border:none;border-radius:40px;color:#fff;cursor:pointer}
+        .alert{position:fixed;bottom:20px;right:20px;background:#1e293b;border-left:4px solid #10b981;padding:12px 20px;border-radius:12px;z-index:1000;animation:slideIn 0.3s}
+        @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+        @media(max-width:700px){th,td{padding:0.5rem;font-size:0.75rem}}
+    </style>
+</head>
+<body>
+
+<!-- GİRİŞ EKRANI -->
+<div id="loginScreen" class="login-container">
+    <div class="login-box">
+        <div style="font-size:3rem; margin-bottom:1rem">👑</div>
+        <h2>Admin Girişi</h2>
+        <p>Sadece yetkili e-posta ile giriş yapabilirsiniz</p>
+        <input type="email" id="adminEmail" placeholder="E-posta">
+        <input type="password" id="adminPassword" placeholder="Şifre">
+        <button id="loginBtn">Giriş Yap</button>
+        <div id="loginError" class="error"></div>
+    </div>
+</div>
+
+<!-- ADMIN PANELİ (BAŞLANGIÇTA GİZLİ) -->
+<div id="adminPanel" class="admin-panel">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo"><div class="logo-icon">⚽</div><div class="logo-text">Crox Admin</div></div>
+            <div class="nav-links">
+                <a href="https://croxfutbolsohbet.netlify.app" target="_blank">🏠 Sohbete Git</a>
+                <a href="#" id="logoutBtnAdmin" class="logout-btn">🚪 Çıkış Yap</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card"><h3>📨 Toplam Mesaj</h3><div class="number" id="totalMessages">0</div></div>
+            <div class="stat-card"><h3>🟢 Aktif Kullanıcı</h3><div class="number" id="activeUsers">0</div></div>
+            <div class="stat-card"><h3>🚫 Banlı Kullanıcı</h3><div class="number" id="bannedCount">0</div></div>
+            <div class="stat-card"><h3>👥 Toplam Kullanıcı</h3><div class="number" id="totalUsers">0</div></div>
+        </div>
+        
+        <div class="tab-menu">
+            <button class="tab-btn active" data-tab="messages">💬 Mesajlar</button>
+            <button class="tab-btn" data-tab="users">👥 Kullanıcılar</button>
+            <button class="tab-btn" data-tab="banned">🚫 Banlılar</button>
+        </div>
+        
+        <div id="tab-messages" class="tab-content active">
+            <div class="input-group"><input type="text" id="searchMessage" placeholder="🔍 Mesaj ara..."><button id="clearAllMessagesBtn" class="action-btn">🗑️ Tümünü Sil</button></div>
+            <div class="table-wrapper">\(
+                <thead> <tr><th>Kullanıcı</th><th>Mesaj</th><th>Tarih</th><th>İşlem</th></tr> </thead>
+                <tbody id="messagesTable"><tr><td colspan="4">Mesajlar yükleniyor...</td></tr></tbody>
+            </div>
+        </div>
+        
+        <div id="tab-users" class="tab-content">
+            <div class="input-group"><input type="text" id="searchUser" placeholder="🔍 Kullanıcı ara..."></div>
+            <div class="table-wrapper">\(
+                <thead> <tr><th>Kullanıcı</th><th>Avatar</th><th>Son Aktiflik</th><th>İşlem</th></tr> </thead>
+                <tbody id="usersTable"><tr><td colspan="4">Kullanıcılar yükleniyor...</td></tr></tbody>
+            </div>
+        </div>
+        
+        <div id="tab-banned" class="tab-content">
+            <div class="input-group"><input type="text" id="banUserName" placeholder="🚫 Banlanacak kullanıcı adı"><button id="addBanBtn">Banla</button><button id="clearAllBansBtn" class="action-btn">🗑️ Tüm Banları Kaldır</button></div>
+            <div class="table-wrapper">\(
+                <thead> <tr><th>Kullanıcı Adı</th><th>Ban Tarihi</th><th>İşlem</th></tr> </thead>
+                <tbody id="bannedTable"><tr><td colspan="3">Banlılar yükleniyor...</td></tr></tbody>
+            </div>
+        </div>
+    </div>
+    <footer class="footer"><p>⚽ Crox Futbol Admin Paneli | Yetkili kullanım içindir</p></footer>
+</div>
+
+<script>
+    // Firebase yapılandırması
+    const firebaseConfig = {
+        apiKey: "AIzaSyANVv8CPt_M5sfoY9sJ47woT7YPkb--MYY",
+        authDomain: "croxsohbet.firebaseapp.com",
+        projectId: "croxsohbet",
+        storageBucket: "croxsohbet.firebasestorage.app",
+        messagingSenderId: "310834434867",
+        appId: "1:310834434867:web:709da8c233ca429d3ea446",
+        measurementId: "G-13LPSBLN9N",
+        databaseURL: "https://croxsohbet-default-rtdb.firebaseio.com"
+    };
+    
+    // Firebase'i başlat
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+    
+    // 🔐 İZİN VERİLEN ADMIN E-POSTALARI (Buraya kendi e-postanı ekle!)
+    const ADMIN_EMAILS = [
+        "seninmailin@gmail.com",  // 🔥 KENDİ E-POSTANI BURAYA YAZ!
+        "admin@croxfutbol.com"
+    ];
+    
+    // Giriş kontrolü
+    auth.onAuthStateChanged((user) => {
+        if (user && ADMIN_EMAILS.includes(user.email)) {
+            // Yetkili admin girişi
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("adminPanel").style.display = "block";
+            verileriYukle();
+        } else if (user) {
+            // Yetkisiz e-posta ile giriş
+            auth.signOut();
+            document.getElementById("loginError").innerHTML = "❌ Bu e-posta admin yetkisine sahip değil!";
+            document.getElementById("loginScreen").style.display = "flex";
+            document.getElementById("adminPanel").style.display = "none";
+        } else {
+            // Giriş yapılmamış
+            document.getElementById("loginScreen").style.display = "flex";
+            document.getElementById("adminPanel").style.display = "none";
+        }
+    });
+    
+    // Giriş butonu
+    document.getElementById("loginBtn").onclick = () => {
+        const email = document.getElementById("adminEmail").value;
+        const password = document.getElementById("adminPassword").value;
+        const errorDiv = document.getElementById("loginError");
+        
+        auth.signInWithEmailAndPassword(email, password)
+            .then(() => {
+                errorDiv.innerHTML = "";
+            })
+            .catch((err) => {
+                errorDiv.innerHTML = "❌ " + err.message;
+            });
+    };
+    
+    // Çıkış
+    document.getElementById("logoutBtnAdmin").onclick = (e) => {
+        e.preventDefault();
+        auth.signOut();
+        document.getElementById("loginScreen").style.display = "flex";
+        document.getElementById("adminPanel").style.display = "none";
+        document.getElementById("adminEmail").value = "";
+        document.getElementById("adminPassword").value = "";
+        gosterBildirim("🔒 Çıkış yapıldı");
+    };
+    
+    // Tab geçişleri
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = function() {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+            this.classList.add("active");
+            document.getElementById(`tab-${this.dataset.tab}`).classList.add("active");
+        };
+    });
+    
+    // Firebase verilerini yükle
+    let tumMesajlar = [];
+    let aktifKullanicilar = [];
+    let banliListe = [];
+    
+    function verileriYukle() {
+        // Mesajlar
+        db.ref('messages').on('value', (snap) => {
+            tumMesajlar = [];
+            snap.forEach(child => {
+                tumMesajlar.push({ id: child.key, ...child.val() });
+            });
+            tumMesajlar.sort((a, b) => (b.time || 0) - (a.time || 0));
+            document.getElementById("totalMessages").innerText = tumMesajlar.length;
+            mesajlariGoster();
+        });
+        
+        // Aktif kullanıcılar
+        db.ref('active').on('value', (snap) => {
+            aktifKullanicilar = [];
+            snap.forEach(child => {
+                aktifKullanicilar.push(child.val());
+            });
+            document.getElementById("activeUsers").innerText = aktifKullanicilar.length;
+            document.getElementById("totalUsers").innerText = aktifKullanicilar.length;
+            kullanicilariGoster();
+        });
+        
+        // Banlılar
+        db.ref('banList').on('value', (snap) => {
+            banliListe = [];
+            snap.forEach(child => {
+                banliListe.push({ id: child.key, ...child.val() });
+            });
+            document.getElementById("bannedCount").innerText = banliListe.length;
+            banlilariGoster();
+        });
+    }
+    
+    function mesajlariGoster() {
+        const arama = document.getElementById("searchMessage")?.value.toLowerCase() || "";
+        const filtrelenen = tumMesajlar.filter(m => 
+            (m.text || "").toLowerCase().includes(arama) || 
+            (m.name || "").toLowerCase().includes(arama)
+        );
+        const tbody = document.getElementById("messagesTable");
+        if (filtrelenen.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">Mesaj bulunamadı</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtrelenen.slice(0, 200).map(msg => `
+            <tr>
+                <td><strong>${escapeHtml(msg.name)}</strong></td>
+                <td>${escapeHtml(msg.text)}</td>
+                <td>${msg.time ? new Date(msg.time).toLocaleString("tr-TR") : "-"}</td>
+                <td><button class="action-btn" onclick="silMesaj('${msg.id}')">Sil</button></td>
+            </tr>
+        `).join('');
+    }
+    
+    function kullanicilariGoster() {
+        const arama = document.getElementById("searchUser")?.value.toLowerCase() || "";
+        const filtrelenen = aktifKullanicilar.filter(u => (u.name || "").toLowerCase().includes(arama));
+        const tbody = document.getElementById("usersTable");
+        if (filtrelenen.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">Kullanıcı bulunamadı</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtrelenen.map(user => `
+            <tr>
+                <td><strong>${escapeHtml(user.name)}</strong></td>
+                <td>${user.avatar || "⚽"}</td>
+                <td>${user.lastSeen ? new Date(user.lastSeen * 1000).toLocaleString("tr-TR") : "Şimdi"}</td>
+                <td><button class="action-btn" onclick="banKullanici('${escapeHtml(user.name)}')">Banla</button></td>
+            </tr>
+        `).join('');
+    }
+    
+    function banlilariGoster() {
+        const tbody = document.getElementById("bannedTable");
+        if (banliListe.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">Banlı kullanıcı yok</td></tr>';
+            return;
+        }
+        tbody.innerHTML = banliListe.map(ban => `
+            <tr>
+                <td><strong>${escapeHtml(ban.name)}</strong></td>
+                <td>${ban.date ? new Date(ban.date).toLocaleString("tr-TR") : "-"}</td>
+                <td><button class="action-btn unban-btn" onclick="banKaldir('${escapeHtml(ban.name)}')">Banı Kaldır</button></td>
+            </tr>
+        `).join('');
+    }
+    
+    window.silMesaj = async (id) => {
+        if (confirm("Bu mesajı sil?")) {
+            await db.ref('messages/' + id).remove();
+            gosterBildirim("🗑️ Mesaj silindi");
+        }
+    };
+    
+    window.banKullanici = async (isim) => {
+        if (confirm(`${isim} banlansın mı?`)) {
+            await db.ref('banList/' + isim.replace(/[.#$/[\]]/g, '_')).set({ name: isim, date: Date.now() });
+            gosterBildirim(`🚫 ${isim} banlandı!`);
+        }
+    };
+    
+    window.banKaldir = async (isim) => {
+        await db.ref('banList/' + isim.replace(/[.#$/[\]]/g, '_')).remove();
+        gosterBildirim(`✅ ${isim} banı kaldırıldı!`);
+    };
+    
+    // Tüm mesajları sil
+    document.getElementById("clearAllMessagesBtn").onclick = async () => {
+        if (confirm("TÜM MESAJLAR silinecek! Onaylıyor musun?")) {
+            await db.ref('messages').set(null);
+            gosterBildirim("🗑️ Tüm mesajlar silindi!");
+        }
+    };
+    
+    // Ban ekle
+    document.getElementById("addBanBtn").onclick = async () => {
+        const isim = document.getElementById("banUserName").value.trim();
+        if (isim) {
+            await db.ref('banList/' + isim.replace(/[.#$/[\]]/g, '_')).set({ name: isim, date: Date.now() });
+            gosterBildirim(`🚫 ${isim} banlandı!`);
+            document.getElementById("banUserName").value = "";
+        } else {
+            gosterBildirim("❌ Kullanıcı adı girin!", true);
+        }
+    };
+    
+    // Tüm banları kaldır
+    document.getElementById("clearAllBansBtn").onclick = async () => {
+        if (confirm("TÜM BANLAR kaldırılacak! Onaylıyor musun?")) {
+            await db.ref('banList').set(null);
+            gosterBildirim("✅ Tüm banlar kaldırıldı!");
+        }
+    };
+    
+    // Arama
+    document.getElementById("searchMessage").oninput = () => mesajlariGoster();
+    document.getElementById("searchUser").oninput = () => kullanicilariGoster();
+    
+    function gosterBildirim(msg, hata = false) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = 'alert';
+        alertDiv.style.borderLeftColor = hata ? '#dc2626' : '#10b981';
+        alertDiv.innerHTML = msg;
+        document.body.appendChild(alertDiv);
+        setTimeout(() => alertDiv.remove(), 3000);
+    }
+    
+    function escapeHtml(text) {
+        if (!text) return "";
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+    
+    // Enter tuşu ile giriş
+    document.getElementById("adminPassword").onkeypress = (e) => {
+        if (e.key === "Enter") document.getElementById("loginBtn").click();
+    };
+</script>
+</body>
+</html>

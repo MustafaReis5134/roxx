@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Crox Futbol | Canlı Sohbet + Özel Mesaj</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:linear-gradient(135deg,#0a0f1e,#0f172a,#1e1b4b);color:#fff;font-family:'Segoe UI',system-ui}
+        .navbar{background:rgba(0,0,0,0.5);backdrop-filter:blur(10px);padding:1rem 2rem;position:sticky;top:0}
+        .nav-container{max-width:1400px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+        .logo{font-size:1.5rem;font-weight:800}
+        .logo span{background:linear-gradient(135deg,#f97316,#dc2626);padding:0.3rem 0.8rem;border-radius:12px}
+        .nav-links a{color:#fff;text-decoration:none;margin-left:1.5rem;cursor:pointer}
+        .nav-links a:hover{color:#f97316}
+        .dm-badge{background:#10b981;padding:0.2rem 0.6rem;border-radius:20px;font-size:0.7rem;margin-left:0.5rem}
+        .container{max-width:1400px;margin:0 auto;padding:1.5rem}
+        .chat-layout{display:grid;grid-template-columns:1fr 280px;gap:1.5rem}
+        
+        .channel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+        .back-btn{background:rgba(255,255,255,0.1);border:none;padding:0.3rem 1rem;border-radius:2rem;color:#fff;cursor:pointer;font-size:0.8rem}
+        
+        .sohbet-alani{background:rgba(15,23,42,0.7);backdrop-filter:blur(8px);border-radius:1.5rem;border:1px solid rgba(255,255,255,0.1);overflow:hidden;display:flex;flex-direction:column;height:65vh}
+        .sohbet-header{padding:1rem 1.5rem;background:rgba(0,0,0,0.3);border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center}
+        .kullanici-bilgi{display:flex;align-items:center;gap:0.8rem;background:rgba(255,255,255,0.05);padding:0.4rem 1rem;border-radius:40px}
+        .kullanici-avatar{width:35px;height:35px;background:linear-gradient(135deg,#f97316,#dc2626);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem}
+        #kullaniciAdi{font-weight:600;color:#f97316}
+        .mesajlar{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:0.8rem}
+        .mesaj{display:flex;gap:0.8rem;animation:gel 0.2s}
+        @keyframes gel{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+        .mesaj-avatar{width:40px;height:40px;background:linear-gradient(135deg,#f97316,#dc2626);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer}
+        .mesaj-icerik{background:rgba(30,41,59,0.8);padding:0.6rem 1rem;border-radius:1rem;max-width:75%}
+        .mesaj-ust{display:flex;gap:0.8rem;align-items:baseline;flex-wrap:wrap;margin-bottom:0.2rem}
+        .mesaj-kullanici{font-weight:700;color:#f97316;font-size:0.85rem;cursor:pointer}
+        .mesaj-zaman{font-size:0.6rem;color:#64748b}
+        .mesaj-yazi{font-size:0.9rem;word-break:break-word}
+        .dm-etiket{background:#10b981;font-size:0.6rem;padding:0.1rem 0.4rem;border-radius:10px}
+        .giris-alani{padding:1rem;background:rgba(0,0,0,0.3);border-top:1px solid rgba(255,255,255,0.1);display:flex;gap:0.8rem}
+        .giris-alani input{flex:1;background:rgba(15,23,42,0.9);border:1px solid rgba(255,255,255,0.2);border-radius:2rem;padding:0.8rem 1.2rem;color:#fff;font-size:1rem}
+        .giris-alani input:focus{outline:none;border-color:#f97316}
+        .giris-alani button{background:linear-gradient(135deg,#f97316,#dc2626);border:none;border-radius:2rem;padding:0.8rem 2rem;color:#fff;font-weight:bold;cursor:pointer}
+        
+        .aktifler{background:rgba(15,23,42,0.7);backdrop-filter:blur(8px);border-radius:1.5rem;border:1px solid rgba(255,255,255,0.1);padding:1.2rem;margin-bottom:1rem}
+        .aktifler h4{margin-bottom:1rem;color:#94a3b8}
+        .aktif-liste{list-style:none;max-height:300px;overflow-y:auto}
+        .aktif-liste li{padding:0.5rem 0;display:flex;align-items:center;gap:0.6rem;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer}
+        .aktif-liste li:hover{background:rgba(249,115,22,0.2);border-radius:0.5rem}
+        .yesil-nokta{width:8px;height:8px;background:#10b981;border-radius:50%}
+        .dm-btn{background:#10b981;border:none;padding:0.2rem 0.6rem;border-radius:1rem;color:#fff;font-size:0.7rem;cursor:pointer;margin-left:auto}
+        
+        .dm-listesi{background:rgba(15,23,42,0.7);backdrop-filter:blur(8px);border-radius:1.5rem;border:1px solid rgba(255,255,255,0.1);padding:1.2rem}
+        .dm-listesi h4{margin-bottom:1rem;color:#94a3b8}
+        .dm-list{list-style:none;max-height:200px;overflow-y:auto}
+        .dm-list li{padding:0.5rem 0;display:flex;align-items:center;gap:0.6rem;border-bottom:1px solid rgba(255,255,255,0.05);cursor:pointer}
+        .dm-list li:hover{background:rgba(249,115,22,0.2);border-radius:0.5rem}
+        .unread-badge{background:#dc2626;border-radius:50%;width:20px;height:20px;font-size:0.6rem;display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+        
+        .footer{text-align:center;padding:1.5rem;margin-top:2rem;color:#475569}
+        .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:1000}
+        .modal-icerik{background:#1e293b;border-radius:1.5rem;padding:2rem;max-width:350px;width:90%;text-align:center}
+        .modal-icerik input{width:100%;padding:0.8rem;border-radius:1rem;border:1px solid rgba(255,255,255,0.2);background:#0f172a;color:#fff;margin:1rem 0}
+        .modal-icerik button{background:linear-gradient(135deg,#f97316,#dc2626);border:none;padding:0.7rem 1.5rem;border-radius:2rem;color:#fff;cursor:pointer}
+        @media(max-width:900px){.chat-layout{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo"><span>⚽ Crox Futbol</span></div>
+        <div class="nav-links">
+            <a id="isimDegistirBtn">✏️ İsim Değiştir</a>
+            <span id="dmNotification" style="display:none; background:#dc2626; padding:0.2rem 0.6rem; border-radius:20px">📩 Yeni DM</span>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="channel-header">
+        <h3 id="channelTitle">💬 Genel Sohbet</h3>
+        <button id="backToGeneralBtn" class="back-btn" style="display:none">← Genel Sohbete Dön</button>
+    </div>
+    
+    <div class="chat-layout">
+        <div class="sohbet-alani">
+            <div class="sohbet-header">
+                <div id="dmHeader" style="display:none">🔒 Özel Mesaj</div>
+                <div class="kullanici-bilgi">
+                    <div class="kullanici-avatar" id="avatarGoster">⚽</div>
+                    <span id="kullaniciAdi">Yükleniyor...</span>
+                    <button class="isim-duzenle" id="hizliDuzenle">✏️</button>
+                </div>
+            </div>
+            <div class="mesajlar" id="mesajKutusu">
+                <div style="text-align:center;padding:2rem;color:#64748b">💬 Mesajlar burada...</div>
+            </div>
+            <div class="giris-alani">
+                <input type="text" id="mesajInput" placeholder="Mesajını yaz... Enter ile gönder">
+                <button id="gonderBtn">Gönder</button>
+            </div>
+        </div>
+
+        <div>
+            <div class="aktifler">
+                <h4>👥 Aktif Kullanıcılar (tıkla özel mesaj)</h4>
+                <ul class="aktif-liste" id="aktifListe">
+                    <li><span class="yesil-nokta"></span> Yükleniyor...</li>
+                </ul>
+            </div>
+            <div class="dm-listesi">
+                <h4>🔒 Özel Mesajlar</h4>
+                <ul class="dm-list" id="dmListesi">
+                    <li style="color:#64748b">Henüz özel mesaj yok</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="footer">
+    <p>⚡ Kullanıcıya tıkla özel mesaj gönder | 💬 Genel sohbette herkes görür</p>
+</footer>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded, query, limitToLast, onValue, set, onDisconnect, serverTimestamp, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyANVv8CPt_M5sfoY9sJ47woT7YPkb--MYY",
+        authDomain: "croxsohbet.firebaseapp.com",
+        projectId: "croxsohbet",
+        storageBucket: "croxsohbet.firebasestorage.app",
+        messagingSenderId: "310834434867",
+        appId: "1:310834434867:web:709da8c233ca429d3ea446",
+        measurementId: "G-13LPSBLN9N",
+        databaseURL: "https://croxsohbet-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // ============ GUZEL FONKSIYON ============
+    function guvenliMetin(text) {
+        if (!text) return "";
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Kullanıcı
+    let ben = { isim: "", avatar: "⚽", id: null };
+    let aktifKullanicilar = [];
+    let currentDMUser = null;
+    let currentDMUserId = null;
+    let isDM = false;
+    let dmUnreadCount = {};
+
+    const avatarList = ["⚽", "🥅", "🎯", "🏆", "🔥", "⭐", "💪", "👟", "🧤"];
+    function rastgeleAvatar() { return avatarList[Math.floor(Math.random() * avatarList.length)]; }
+
+    // Kullanıcı yükle
+    function kullaniciYukle() {
+        let kayitliIsim = localStorage.getItem("crox_isim");
+        let kayitliAvatar = localStorage.getItem("crox_avatar");
+        ben.isim = (kayitliIsim && kayitliIsim.trim()) ? kayitliIsim : "FutbolSever" + Math.floor(Math.random() * 999);
+        ben.avatar = kayitliAvatar || rastgeleAvatar();
+        ben.id = localStorage.getItem("crox_id");
+        if (!ben.id) {
+            ben.id = "kullanici_" + Date.now() + "_" + Math.random().toString(36).substr(2, 6);
+            localStorage.setItem("crox_id", ben.id);
+        }
+        document.getElementById("kullaniciAdi").innerText = ben.isim;
+        document.getElementById("avatarGoster").innerText = ben.avatar;
+        
+        const aktifRef = ref(db, 'aktif/' + ben.id);
+        set(aktifRef, { isim: ben.isim, avatar: ben.avatar, sonGorulme: serverTimestamp(), id: ben.id });
+        onDisconnect(aktifRef).remove();
+    }
+    
+    function aktiflikGuncelle() {
+        if (ben.id) {
+            set(ref(db, 'aktif/' + ben.id), { isim: ben.isim, avatar: ben.avatar, sonGorulme: serverTimestamp(), id: ben.id });
+        }
+    }
+    
+    function kullaniciKaydet() {
+        localStorage.setItem("crox_isim", ben.isim);
+        localStorage.setItem("crox_avatar", ben.avatar);
+        aktiflikGuncelle();
+    }
+
+    // Aktif kullanıcıları dinle
+    function aktifleriDinle() {
+        onValue(ref(db, 'aktif'), (snapshot) => {
+            aktifKullanicilar = [];
+            snapshot.forEach((cocuk) => { aktifKullanicilar.push(cocuk.val()); });
+            
+            const simdi = Date.now();
+            const aktifSimdi = aktifKullanicilar.filter(k => {
+                if (!k.sonGorulme) return true;
+                const son = k.sonGorulme * 1000;
+                return (simdi - son) < 45000;
+            });
+            
+            const liste = document.getElementById("aktifListe");
+            if (aktifSimdi.length === 0) {
+                liste.innerHTML = '<li><span class="yesil-nokta"></span> Kimse aktif değil</li>';
+            } else {
+                liste.innerHTML = aktifSimdi
+                    .filter(k => k.isim !== ben.isim)
+                    .map(k => `
+                        <li onclick="window.startDM('${guvenliMetin(k.isim)}', '${k.id}')">
+                            <span class="yesil-nokta"></span>
+                            <span style="margin-right:0.3rem">${k.avatar || "👤"}</span>
+                            <span>${guvenliMetin(k.isim)}</span>
+                            <button class="dm-btn">💬</button>
+                        </li>
+                    `).join('');
+            }
+        });
+    }
+
+    // Genel mesajları dinle
+    function genelMesajlariDinle() {
+        const mesajRef = query(ref(db, 'mesajlar'), limitToLast(100));
+        onChildAdded(mesajRef, (veri) => {
+            if (!isDM) {
+                const msg = veri.val();
+                genelMesajGoster(msg);
+            }
+        });
+    }
+    
+    function genelMesajGoster(msg) {
+        const konteynir = document.getElementById("mesajKutusu");
+        if (!konteynir) return;
+        
+        if (konteynir.children.length === 1 && konteynir.children[0].innerText.includes("Mesajlar burada")) {
+            konteynir.innerHTML = '';
+        }
+        
+        const tarih = new Date(msg.zaman);
+        const saat = tarih.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        const mesajDiv = document.createElement('div');
+        mesajDiv.className = 'mesaj';
+        mesajDiv.innerHTML = `
+            <div class="mesaj-avatar" onclick="window.startDM('${guvenliMetin(msg.isim)}')">${msg.avatar || "⚽"}</div>
+            <div class="mesaj-icerik">
+                <div class="mesaj-ust">
+                    <span class="mesaj-kullanici" onclick="window.startDM('${guvenliMetin(msg.isim)}')">${guvenliMetin(msg.isim)}</span>
+                    <span class="mesaj-zaman">${saat}</span>
+                </div>
+                <div class="mesaj-yazi">${guvenliMetin(msg.yazi)}</div>
+            </div>
+        `;
+        
+        konteynir.appendChild(mesajDiv);
+        konteynir.scrollTop = konteynir.scrollHeight;
+    }
+    
+    // Genel mesaj gönder
+    async function genelMesajGonder(yazi) {
+        if (!yazi || yazi.trim() === "") return false;
+        
+        await push(ref(db, 'mesajlar'), {
+            isim: ben.isim,
+            avatar: ben.avatar,
+            yazi: yazi.trim(),
+            zaman: Date.now(),
+            kullaniciId: ben.id
+        });
+        
+        aktiflikGuncelle();
+        return true;
+    }
+    
+    // Özel mesaj gönder
+    async function sendPrivateMessage(toUser, toUserId, text) {
+        if (!text.trim()) return false;
+        
+        const dmId = [ben.id, toUserId].sort().join('_');
+        const dmRef = ref(db, 'dms/' + dmId + '/messages');
+        
+        await push(dmRef, {
+            from: ben.isim,
+            fromId: ben.id,
+            fromAvatar: ben.avatar,
+            to: toUser,
+            toId: toUserId,
+            text: text.trim(),
+            zaman: Date.now(),
+            read: false
+        });
+        
+        // DM listesini güncelle
+        await set(ref(db, 'userDMs/' + ben.id + '/' + toUserId), {
+            userName: toUser,
+            lastMessageTime: Date.now(),
+            dmId: dmId
+        });
+        await set(ref(db, 'userDMs/' + toUserId + '/' + ben.id), {
+            userName: ben.isim,
+            lastMessageTime: Date.now(),
+            dmId: dmId
+        });
+        
+        return true;
+    }
+    
+    // DM mesajlarını dinle
+    function dmMesajlariniDinle(otherUserId, otherUserName) {
+        if (!ben.id || !otherUserId) return;
+        
+        const dmId = [ben.id, otherUserId].sort().join('_');
+        const messagesRef = query(ref(db, 'dms/' + dmId + '/messages'), limitToLast(100));
+        
+        // Mevcut mesajları göster
+        get(messagesRef).then((snap) => {
+            const konteynir = document.getElementById("mesajKutusu");
+            konteynir.innerHTML = '';
+            const messages = [];
+            snap.forEach(child => messages.push(child.val()));
+            messages.sort((a, b) => a.zaman - b.zaman);
+            messages.forEach(msg => dmMesajGoster(msg));
+        });
+        
+        // Yeni mesajları dinle
+        onChildAdded(messagesRef, (veri) => {
+            const msg = veri.val();
+            // Okundu işaretle
+            if (msg.toId === ben.id && !msg.read) {
+                update(ref(db, 'dms/' + dmId + '/messages/' + veri.key), { read: true });
+            }
+            if (isDM && currentDMUserId === otherUserId) {
+                dmMesajGoster(msg);
+            }
+        });
+    }
+    
+    function dmMesajGoster(msg) {
+        const konteynir = document.getElementById("mesajKutusu");
+        if (!konteynir) return;
+        
+        const tarih = new Date(msg.zaman);
+        const saat = tarih.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        
+        const mesajDiv = document.createElement('div');
+        mesajDiv.className = 'mesaj';
+        mesajDiv.innerHTML = `
+            <div class="mesaj-avatar">${msg.fromAvatar || "⚽"}</div>
+            <div class="mesaj-icerik">
+                <div class="mesaj-ust">
+                    <span class="mesaj-kullanici">${guvenliMetin(msg.from)}</span>
+                    <span class="mesaj-zaman">${saat}</span>
+                    <span class="dm-etiket">🔒 Özel</span>
+                </div>
+                <div class="mesaj-yazi">${guvenliMetin(msg.text)}</div>
+            </div>
+        `;
+        
+        konteynir.appendChild(mesajDiv);
+        konteynir.scrollTop = konteynir.scrollHeight;
+    }
+    
+    // DM listesini dinle
+    function dmListesiniDinle() {
+        if (!ben.id) return;
+        
+        onValue(ref(db, 'userDMs/' + ben.id), (snapshot) => {
+            const dms = [];
+            snapshot.forEach((child) => {
+                dms.push({ userId: child.key, ...child.val() });
+            });
+            dms.sort((a, b) => (b.lastMessageTime || 0) - (a.lastMessageTime || 0));
+            
+            const dmListEl = document.getElementById("dmListesi");
+            if (dms.length === 0) {
+                dmListEl.innerHTML = '<li style="color:#64748b">Henüz özel mesaj yok</li>';
+                return;
+            }
+            
+            dmListEl.innerHTML = dms.map(dm => `
+                <li onclick="window.startDM('${guvenliMetin(dm.userName)}')">
+                    <span>🔒</span>
+                    <span>${guvenliMetin(dm.userName)}</span>
+                    ${dmUnreadCount[dm.userId] ? `<span class="unread-badge">${dmUnreadCount[dm.userId]}</span>` : ''}
+                </li>
+            `).join('');
+        });
+        
+        // Okunmamış sayıları dinle
+        onValue(ref(db, 'dms'), (snapshot) => {
+            let totalUnread = 0;
+            const newUnread = {};
+            snapshot.forEach((dm) => {
+                const dmId = dm.key;
+                if (dmId.includes(ben.id)) {
+                    const otherId = dmId.replace(ben.id, '').replace('_', '');
+                    const messagesRef = ref(db, 'dms/' + dmId + '/messages');
+                    get(messagesRef).then((msgSnap) => {
+                        let unread = 0;
+                        msgSnap.forEach((msg) => {
+                            const msgVal = msg.val();
+                            if (msgVal.toId === ben.id && !msgVal.read) {
+                                unread++;
+                            }
+                        });
+                        if (unread > 0) {
+                            newUnread[otherId] = unread;
+                            totalUnread += unread;
+                        }
+                    });
+                }
+            });
+            setTimeout(() => {
+                dmUnreadCount = newUnread;
+                if (totalUnread > 0) {
+                    document.getElementById("dmNotification").style.display = "inline-block";
+                } else {
+                    document.getElementById("dmNotification").style.display = "none";
+                }
+                dmListesiniDinle(); // yenile
+            }, 500);
+        });
+    }
+    
+    // Özel mesaj başlat
+    window.startDM = function(userName, userId = null) {
+        // Kullanıcı ID'sini bul
+        let targetUser = null;
+        if (userId) {
+            targetUser = aktifKullanicilar.find(k => k.id === userId);
+        } else {
+            targetUser = aktifKullanicilar.find(k => k.isim === userName);
+        }
+        
+        if (!targetUser) {
+            alert("Kullanıcı bulunamadı!");
+            return;
+        }
+        
+        isDM = true;
+        currentDMUser = targetUser.isim;
+        currentDMUserId = targetUser.id;
+        
+        // Arayüzü güncelle
+        document.getElementById("channelTitle").innerHTML = `🔒 ${guvenliMetin(targetUser.isim)} ile Özel Sohbet`;
+        document.getElementById("backToGeneralBtn").style.display = "inline-block";
+        
+        // Mesaj kutusunu temizle
+        const konteynir = document.getElementById("mesajKutusu");
+        konteynir.innerHTML = '<div style="text-align:center;padding:2rem;color:#64748b">🔒 Özel mesajlaşma başladı...</div>';
+        
+        // DM mesajlarını yükle
+        dmMesajlariniDinle(targetUser.id, targetUser.isim);
+        
+        // Gönder butonunu güncelle
+        const sendBtn = document.getElementById("gonderBtn");
+        const msgInput = document.getElementById("mesajInput");
+        
+        const newSendHandler = async () => {
+            const text = msgInput.value;
+            if (text.trim()) {
+                await sendPrivateMessage(targetUser.isim, targetUser.id, text);
+                msgInput.value = '';
+                msgInput.focus();
+            }
+        };
+        
+        const newKeyHandler = async (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const text = msgInput.value;
+                if (text.trim()) {
+                    await sendPrivateMessage(targetUser.isim, targetUser.id, text);
+                    msgInput.value = '';
+                }
+            }
+        };
+        
+        sendBtn.onclick = newSendHandler;
+        msgInput.onkeypress = newKeyHandler;
+    };
+    
+    // Genel kanala dön
+    function backToGeneral() {
+        isDM = false;
+        currentDMUser = null;
+        currentDMUserId = null;
+        
+        document.getElementById("channelTitle").innerHTML = "💬 Genel Sohbet";
+        document.getElementById("backToGeneralBtn").style.display = "none";
+        
+        const konteynir = document.getElementById("mesajKutusu");
+        konteynir.innerHTML = '<div style="text-align:center;padding:2rem;color:#64748b">💬 Mesajlar yükleniyor...</div>';
+        
+        // Genel mesajları yeniden göster
+        const mesajRef = query(ref(db, 'mesajlar'), limitToLast(100));
+        get(mesajRef).then((snap) => {
+            konteynir.innerHTML = '';
+            const messages = [];
+            snap.forEach(child => messages.push(child.val()));
+            messages.sort((a, b) => a.zaman - b.zaman);
+            messages.forEach(msg => genelMesajGoster(msg));
+        });
+        
+        // Gönder butonunu eski haline getir
+        const sendBtn = document.getElementById("gonderBtn");
+        const msgInput = document.getElementById("mesajInput");
+        
+        sendBtn.onclick = async () => {
+            await genelMesajGonder(msgInput.value);
+            msgInput.value = '';
+            msgInput.focus();
+        };
+        
+        msgInput.onkeypress = async (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                await genelMesajGonder(msgInput.value);
+                msgInput.value = '';
+            }
+        };
+    }
+    
+    function isimDegistirPopup() {
+        const modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.innerHTML = `
+            <div class="modal-icerik">
+                <h3>✏️ Takma Adını Değiştir</h3>
+                <input type="text" id="yeniIsim" value="${ben.isim}">
+                <button id="kaydetBtn">Kaydet</button>
+                <button id="iptalBtn" style="background:#334155">İptal</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        document.getElementById('kaydetBtn').onclick = () => {
+            const yeni = document.getElementById('yeniIsim').value.trim();
+            if (yeni) {
+                ben.isim = yeni;
+                kullaniciKaydet();
+                document.getElementById("kullaniciAdi").innerText = ben.isim;
+                document.getElementById("avatarGoster").innerText = ben.avatar;
+                aktiflikGuncelle();
+            }
+            modal.remove();
+        };
+        document.getElementById('iptalBtn').onclick = () => modal.remove();
+        document.getElementById('yeniIsim').focus();
+    }
+
+    window.addEventListener('beforeunload', () => {
+        if (ben.id) set(ref(db, 'aktif/' + ben.id), null);
+    });
+    
+    // Başlat
+    kullaniciYukle();
+    genelMesajlariDinle();
+    aktifleriDinle();
+    dmListesiniDinle();
+    
+    setInterval(() => { if (ben.id) aktiflikGuncelle(); }, 20000);
+    
+    // İlk ayar
+    const sendBtn = document.getElementById("gonderBtn");
+    const msgInput = document.getElementById("mesajInput");
+    sendBtn.onclick = async () => {
+        await genelMesajGonder(msgInput.value);
+        msgInput.value = '';
+        msgInput.focus();
+    };
+    msgInput.onkeypress = async (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            await genelMesajGonder(msgInput.value);
+            msgInput.value = '';
+        }
+    };
+    
+    document.getElementById('isimDegistirBtn').onclick = isimDegistirPopup;
+    document.getElementById('hizliDuzenle').onclick = isimDegistirPopup;
+    document.getElementById('backToGeneralBtn').onclick = backToGeneral;
+</script>
+</body>
+</html>
